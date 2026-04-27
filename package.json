@@ -2,14 +2,21 @@
   "name": "dot-clock",
   "version": "0.1.0",
   "private": true,
+  "main": "electron/main.js",
+  "homepage": "./",
   "dependencies": {
+    "electron-store": "^8.2.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-scripts": "5.0.1"
+    "react-router-dom": "^7.14.2",
+    "react-scripts": "5.0.1",
+    "zustand": "^5.0.12"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "electron": "electron .",
+    "widget": "concurrently -k \"BROWSER=none PORT=3456 DISABLE_ESLINT_PLUGIN=true npm start\" \"wait-on http://localhost:3456 && ELECTRON_START_URL=http://localhost:3456 electron .\"",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -27,5 +34,10 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "electron": "^41.3.0",
+    "wait-on": "^9.0.5"
   }
 }
