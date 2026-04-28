@@ -2,12 +2,20 @@ import { useEffect, useRef } from 'react';
 import { useTimer } from '../store/timer';
 import { playAlert, playEnd, playChime } from './sound';
 
+const NOTIFY_COOLDOWN_MS = 30_000;
+function notify(title, body, last) {
+  const now = Date.now();
+  if (now - (last.lastNotifyAt || 0) < NOTIFY_COOLDOWN_MS) return;
+  last.lastNotifyAt = now;
+  window.api?.notify?.(title, body);
+}
+
 // Reacts to store transitions: cycle completion, pre-end warning, hourly chime, idle pause.
 export function useSideEffects() {
-  const last = useRef({ cycleCount: 0, hourMark: -1, prewarned: false });
+  const last = useRef({ cycleCount: 0, hourMark: -1, prewarned: false, lastNotifyAt: 0 });
 
   useEffect(() => {
-    return useTimer.subscribe((s, prev) => {
+    return useTimer.subscribe((s) => {
       const cfg = s.profiles[s.profileId];
 
       // Mode-change: cycleCount increased
@@ -16,22 +24,23 @@ export function useSideEffects() {
         last.current.prewarned = false;
         if (cfg.alertSound) playEnd();
         if (cfg.notifications && cfg.modeChangeAlert) {
-          window.api?.notify?.('Mete', `→ ${s.activeMode}-mode`);
+          notify('Mete', `→ ${s.activeMode}-mode`, last.current);
         }
       }
 
-      // Pre-end warning
+      // Pre-end warning — window check, not strict equality (tolerates dropped ticks)
       const target = cfg.modes[s.activeMode].seconds;
       const remaining = target - s.elapsed;
       if (
         cfg.preEndLeadSec > 0 &&
-        remaining === cfg.preEndLeadSec &&
+        remaining <= cfg.preEndLeadSec &&
+        remaining > 0 &&
         !last.current.prewarned
       ) {
         last.current.prewarned = true;
         if (cfg.alertSound) playAlert();
         if (cfg.preEndType === 'sys' && cfg.notifications) {
-          window.api?.notify?.('Mete', `${cfg.preEndLeadSec}s remaining`);
+          notify('Mete', `${cfg.preEndLeadSec}s remaining`, last.current);
         }
       }
 

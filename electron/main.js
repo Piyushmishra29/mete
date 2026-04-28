@@ -41,11 +41,13 @@ function createFloater() {
 }
 
 function openPanel(route) {
-  if (panels[route] && !panels[route].isDestroyed()) {
-    panels[route].show();
-    panels[route].focus();
+  const existing = panels[route];
+  if (existing && !existing.isDestroyed()) {
+    existing.show();
+    existing.focus();
     return;
   }
+  if (existing && existing.isDestroyed()) panels[route] = null;
   const w = new BrowserWindow({
     width: route === 'config' ? 560 : 480,
     height: 600,
@@ -105,20 +107,25 @@ function createTray() {
   });
 }
 
-ipcMain.handle('store:get', (_e, key) => store.get(key));
-ipcMain.handle('store:set', (_e, key, value) => { store.set(key, value); return true; });
+ipcMain.handle('store:get', (_e, key) => {
+  try { return store.get(key); }
+  catch (e) { console.warn('[mete] store:get failed', e); return null; }
+});
+ipcMain.handle('store:set', (_e, key, value) => {
+  try { store.set(key, value); return true; }
+  catch (e) { console.warn('[mete] store:set failed', e); return false; }
+});
 ipcMain.on('window:resize', (_e, size) => {
   const dim = SIZES[size] || SIZES.large;
-  if (floater) {
-    const old = floater.getBounds();
-    const cx = old.x + old.width / 2;
-    floater.setBounds({
-      x: Math.round(cx - dim.width / 2),
-      y: old.y,
-      width: dim.width,
-      height: dim.height,
-    });
-  }
+  if (!floater || floater.isDestroyed()) return;
+  const old = floater.getBounds();
+  const cx = old.x + old.width / 2;
+  floater.setBounds({
+    x: Math.round(cx - dim.width / 2),
+    y: old.y,
+    width: dim.width,
+    height: dim.height,
+  });
 });
 ipcMain.on('window:open', (_e, route) => openPanel(route));
 ipcMain.on('notify', (_e, { title, body }) => {

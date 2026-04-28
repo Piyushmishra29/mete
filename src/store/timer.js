@@ -120,11 +120,13 @@ export const useTimer = create((set, get) => ({
   setProfile: (id) => set({ profileId: id, elapsed: 0 }),
 
   updateMode: (modeId, patch) => set((s) => {
+    const safe = { ...patch };
+    if (safe.seconds !== undefined) safe.seconds = Math.max(60, Number(safe.seconds) || 60);
     const p = s.profiles[s.profileId];
     return {
       profiles: {
         ...s.profiles,
-        [s.profileId]: { ...p, modes: { ...p.modes, [modeId]: { ...p.modes[modeId], ...patch } } },
+        [s.profileId]: { ...p, modes: { ...p.modes, [modeId]: { ...p.modes[modeId], ...safe } } },
       },
     };
   }),
