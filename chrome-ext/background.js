@@ -1,6 +1,8 @@
 // Service worker: holds timer state, fires cycle-end alarms, sends notifications.
 
+const SCHEMA_VERSION = 1;
 const DEFAULT_STATE = {
+  schemaVersion: SCHEMA_VERSION,
   modes: {
     A: { name: 'a-mode', seconds: 15 * 60 },
     B: { name: 'b-mode', seconds: 90 * 60 },
@@ -12,11 +14,27 @@ const DEFAULT_STATE = {
   autoCycle: true,
   cycleCount: 0,
   notifications: true,
+  sessions: [],
 };
 
+function migrate(s) {
+  if (!s) return null;
+  const v = s.schemaVersion || 0;
+  if (v < 1) {
+    s.sessions = s.sessions || [];
+    s.schemaVersion = 1;
+  }
+  return s;
+}
+
 async function getState() {
-  const { state } = await chrome.storage.local.get('state');
-  return { ...DEFAULT_STATE, ...(state || {}) };
+  try {
+    const { state } = await chrome.storage.local.get('state');
+    return { ...DEFAULT_STATE, ...(migrate(state) || {}) };
+  } catch (e) {
+    console.warn('[mete-ext] storage read failed; using defaults', e);
+    return { ...DEFAULT_STATE };
+  }
 }
 async function setState(patch) {
   const cur = await getState();
@@ -90,6 +108,13 @@ async function scheduleAndReturn(s) {
 async function onCycleEnd() {
   const s = await getState();
   const nextMode = s.activeMode === 'A' ? 'B' : 'A';
+  const session = {
+    id: (crypto.randomUUID && crypto.randomUUID()) || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    mode: s.activeMode,
+    startedAt: Date.now() - s.modes[s.activeMode].seconds * 1000,
+    durationSec: s.modes[s.activeMode].seconds,
+    cycles: 1,
+  };
   if (s.notifications) {
     chrome.notifications.create({
       type: 'basic',
@@ -100,11 +125,15 @@ async function onCycleEnd() {
     });
   }
   if (!s.autoCycle) {
+    await setState({ sessions: [...(s.sessions || []), session] });
     await stop();
     return;
   }
   await switchMode(nextMode);
-  await setState({ cycleCount: (s.cycleCount || 0) + 1 });
+  await setState({
+    cycleCount: (s.cycleCount || 0) + 1,
+    sessions: [...(s.sessions || []), session],
+  });
 }
 
 chrome.alarms.onAlarm.addListener((a) => {
@@ -115,7 +144,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
   (async () => {
     let res;
     switch (msg.type) {
-      case 'get': res = await getState(); break;
+      case 'get':
+        res = await getState();
+        // SW may have been evicted; reconcile alarm on every wake-up read
+        await scheduleCycleAlarm(res);
+        break;
       case 'togglePause': res = await togglePause(); break;
       case 'play': res = await play(); break;
       case 'pause': res = await pause(); break;

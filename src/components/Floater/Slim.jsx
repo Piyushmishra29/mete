@@ -32,6 +32,11 @@ export default function Slim({ openLogs }) {
     <div
       className="slim"
       {...gestures}
+      role="button"
+      tabIndex={0}
+      aria-label={t.running ? 'pause timer' : 'play timer'}
+      aria-pressed={!t.running}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.togglePause(); } }}
       onContextMenu={(e) => { e.preventDefault(); t.cycleSize(); }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

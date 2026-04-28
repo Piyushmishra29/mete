@@ -74,16 +74,24 @@ export function useHotkeys() {
   }, []);
 }
 
-// Login launch sync.
+// Login launch sync. The main-side handler now returns
+// { ok, reason } so we can log without surfacing a noisy error
+// when running unsigned in dev.
 export function useLoginLaunch() {
   useEffect(() => {
     if (!window.api?.login) return undefined;
-    let last = null;
-    return useTimer.subscribe((s) => {
+    let lastSent = null;
+    return useTimer.subscribe(async (s) => {
       const enabled = !!s.profiles[s.profileId].loginLaunch;
-      if (enabled !== last) {
-        last = enabled;
-        window.api.login.set(enabled);
+      if (enabled === lastSent) return;
+      lastSent = enabled;
+      try {
+        const res = await window.api.login.set(enabled);
+        if (res && !res.ok) {
+          console.info('[mete] login launch unavailable:', res.reason);
+        }
+      } catch (e) {
+        console.warn('[mete] login:set call failed', e);
       }
     });
   }, []);

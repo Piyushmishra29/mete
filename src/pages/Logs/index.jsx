@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTimer } from '../../store/timer';
 
 function fmtSec(s) {
@@ -24,7 +24,7 @@ function Day({ sessions }) {
         <span>day</span><span>A·t</span><span>A·c</span><span>B·t</span><span>B·c</span>
       </div>
       {days.map((d) => (
-        <div key={d} className="logs-row">
+        <div key={`${d}-${byDay[d].A.c}-${byDay[d].B.c}-${byDay[d].A.t}-${byDay[d].B.t}`} className="logs-row">
           <span>{d}</span>
           <span>{fmtSec(byDay[d].A.t)}</span>
           <span>{byDay[d].A.c}</span>
@@ -40,15 +40,27 @@ function Day({ sessions }) {
 function Total({ sessions, onReset }) {
   const total = sessions.reduce((a, s) => ({ t: a.t + s.durationSec, c: a.c + s.cycles, A: a.A + (s.mode === 'A' ? s.durationSec : 0), B: a.B + (s.mode === 'B' ? s.durationSec : 0) }), { t: 0, c: 0, A: 0, B: 0 });
   const [holdProgress, setHoldProgress] = useState(0);
+  const intervalRef = useRef(null);
+  const stopRef = useRef(null);
+
+  const cleanup = () => {
+    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    if (stopRef.current) { window.removeEventListener('pointerup', stopRef.current); stopRef.current = null; }
+    setHoldProgress(0);
+  };
+
+  useEffect(() => cleanup, []); // run on unmount
+
   const startHold = () => {
+    cleanup();
     let p = 0;
-    const id = setInterval(() => {
+    intervalRef.current = setInterval(() => {
       p += 5;
       setHoldProgress(p);
-      if (p >= 100) { clearInterval(id); onReset(); setHoldProgress(0); }
+      if (p >= 100) { cleanup(); onReset(); }
     }, 80);
-    const stop = () => { clearInterval(id); setHoldProgress(0); window.removeEventListener('pointerup', stop); };
-    window.addEventListener('pointerup', stop);
+    stopRef.current = cleanup;
+    window.addEventListener('pointerup', stopRef.current);
   };
   return (
     <div className="logs-total">

@@ -75,7 +75,11 @@ export const useTimer = create((set, get) => ({
 
     if (cfg.autoCycle && nextElapsed === target) {
       const nextMode = s.activeMode === 'A' ? 'B' : 'A';
+      const sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const session = {
+        id: sid,
         mode: s.activeMode,
         startedAt: Date.now() - target * 1000,
         durationSec: target,

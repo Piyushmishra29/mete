@@ -18,6 +18,9 @@
     "electron": "electron .",
     "widget": "concurrently -k \"BROWSER=none PORT=3456 DISABLE_ESLINT_PLUGIN=true npm start\" \"wait-on http://localhost:3456 && ELECTRON_START_URL=http://localhost:3456 electron .\"",
     "dist": "react-scripts build && electron-builder --mac --config.directories.output=dist",
+    "dist:win": "react-scripts build && electron-builder --win --config.directories.output=dist",
+    "dist:linux": "react-scripts build && electron-builder --linux --config.directories.output=dist",
+    "dist:all": "react-scripts build && electron-builder -mwl --config.directories.output=dist",
     "shots": "node scripts/screenshots.js",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -55,6 +58,21 @@
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
+      "icon": "electron/iconTemplate.png"
+    },
+    "linux": {
+      "category": "Utility",
+      "target": [
+        { "target": "AppImage", "arch": ["x64", "arm64"] },
+        { "target": "deb", "arch": ["x64", "arm64"] }
+      ],
+      "icon": "electron/iconTemplate.png"
     },
     "extraMetadata": {
       "main": "electron/main.js"

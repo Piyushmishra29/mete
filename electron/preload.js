@@ -26,6 +26,6 @@ contextBridge.exposeInMainWorld('api', {
     },
   },
   login: {
-    set: (enabled) => ipcRenderer.send('login:set', enabled),
+    set: (enabled) => ipcRenderer.invoke('login:set', enabled),
   },
 });

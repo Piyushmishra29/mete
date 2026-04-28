@@ -157,8 +157,20 @@ ipcMain.on('hotkeys:set', (_e, { enabled, accel }) => {
   else globalShortcut.unregisterAll();
 });
 
-ipcMain.on('login:set', (_e, enabled) => {
-  app.setLoginItemSettings({ openAtLogin: !!enabled, openAsHidden: true });
+ipcMain.handle('login:set', (_e, enabled) => {
+  // Unsigned dev builds throw "Operation not permitted" on macOS.
+  // We swallow it here and report success/failure so the renderer can
+  // disable the toggle gracefully.
+  if (!app.isPackaged) {
+    return { ok: false, reason: 'unavailable in dev (signed builds only)' };
+  }
+  try {
+    app.setLoginItemSettings({ openAtLogin: !!enabled, openAsHidden: true });
+    return { ok: true };
+  } catch (e) {
+    console.warn('[mete] login:set failed', e);
+    return { ok: false, reason: e.message };
+  }
 });
 
 let idleSub = null;

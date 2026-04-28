@@ -38,13 +38,26 @@ export default function Pill({ openLogs }) {
     <div className="pill" onContextMenu={(e) => { e.preventDefault(); t.cycleSize(); }}>
       <span
         className="pill-badge"
+        role="button"
+        tabIndex={0}
+        aria-label={`switch to ${cfg.modes[next].name}`}
         onClick={(e) => { e.stopPropagation(); t.skip(); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.skip(); } }}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
         <ModeGlyph shape={hover ? cfg.modes[next].shape : m.shape} color={hover ? cfg.modes[next].color : m.color} active size={22} />
       </span>
-      <div className="pill-display" {...gestures} style={{ touchAction: 'none' }}>
+      <div
+        className="pill-display"
+        {...gestures}
+        role="button"
+        tabIndex={0}
+        aria-label={t.running ? 'pause' : 'play'}
+        aria-pressed={!t.running}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.togglePause(); } }}
+        style={{ touchAction: 'none' }}
+      >
         <DotMatrixDisplay text={fmt(Math.abs(remaining))} overrun={overrun} dotSize={4} gap={2} />
       </div>
       <button className="ctrl ctrl-main pill-main" onClick={t.togglePause} aria-label="pause-play">

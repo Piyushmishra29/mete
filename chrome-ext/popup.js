@@ -171,4 +171,8 @@ function render() {
 }
 
 refresh();
-setInterval(() => render(), 250);
+let renderLoop = setInterval(() => render(), 250);
+document.addEventListener('visibilitychange', () => {
+  clearInterval(renderLoop);
+  if (!document.hidden) renderLoop = setInterval(() => render(), 250);
+});
