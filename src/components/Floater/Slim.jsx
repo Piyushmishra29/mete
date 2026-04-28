@@ -37,7 +37,7 @@ export default function Slim({ openLogs }) {
       onMouseLeave={() => setHover(false)}
       style={{ touchAction: 'none' }}
     >
-      <ModeGlyph shape={mode.shape} color={mode.color} active letter={hover ? next : t.activeMode} size={18} />
+      <ModeGlyph shape={hover ? cfg.modes[next].shape : mode.shape} color={hover ? cfg.modes[next].color : mode.color} active size={18} />
       <DotMatrixDisplay text={fmt(Math.abs(remaining))} overrun={overrun} dotSize={3} gap={1} />
       {overrun ? (
         <PosBadge />

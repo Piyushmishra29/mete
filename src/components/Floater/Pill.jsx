@@ -42,7 +42,7 @@ export default function Pill({ openLogs }) {
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
-        <ModeGlyph shape={m.shape} color={m.color} active letter={hover ? next : t.activeMode} size={22} />
+        <ModeGlyph shape={hover ? cfg.modes[next].shape : m.shape} color={hover ? cfg.modes[next].color : m.color} active size={22} />
       </span>
       <div className="pill-display" {...gestures} style={{ touchAction: 'none' }}>
         <DotMatrixDisplay text={fmt(Math.abs(remaining))} overrun={overrun} dotSize={4} gap={2} />
