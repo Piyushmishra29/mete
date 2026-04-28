@@ -12,16 +12,24 @@ function notify(title, body, last) {
 
 // Reacts to store transitions: cycle completion, pre-end warning, hourly chime, idle pause.
 export function useSideEffects() {
-  const last = useRef({ cycleCount: 0, hourMark: -1, prewarned: false, lastNotifyAt: 0 });
+  const last = useRef({ cycleCount: 0, hourMark: -1, prewarned: false, lastNotifyAt: 0, lastElapsed: 0, lastMode: null });
 
   useEffect(() => {
     return useTimer.subscribe((s) => {
       const cfg = s.profiles[s.profileId];
 
+      // Reset pre-end latch on any cycle restart: auto-cycle (cycleCount up),
+      // manual skip/switch (activeMode change), or stop/reset (elapsed back to 0).
+      const cycleRestarted = s.cycleCount > last.current.cycleCount
+        || s.activeMode !== last.current.lastMode
+        || (s.elapsed === 0 && last.current.lastElapsed > 0);
+      if (cycleRestarted) last.current.prewarned = false;
+      last.current.lastElapsed = s.elapsed;
+      last.current.lastMode = s.activeMode;
+
       // Mode-change: cycleCount increased
       if (s.cycleCount > last.current.cycleCount) {
         last.current.cycleCount = s.cycleCount;
-        last.current.prewarned = false;
         if (cfg.alertSound) playEnd();
         if (cfg.notifications && cfg.modeChangeAlert) {
           notify('Mete', `→ ${s.activeMode}-mode`, last.current);

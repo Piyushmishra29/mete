@@ -28,7 +28,7 @@ export default function Pill({ openLogs }) {
     onLongPress: () => openLogs && openLogs(),
     onSwipeUp: () => t.setSize('large'),
     onSwipeDown: () => t.setSize('slim'),
-    onDragX: (dx) => {
+    onDragEnd: (dx) => {
       const sec = Math.max(0, Math.round(Math.abs(dx) * 5));
       if (sec > 0) t.setReminder(sec);
     },

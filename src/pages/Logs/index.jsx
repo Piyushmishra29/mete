@@ -8,11 +8,16 @@ function fmtSec(s) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
 
+function localDateKey(ts) {
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function Day({ sessions }) {
   const byDay = {};
   sessions.forEach((s) => {
-    const d = new Date(s.startedAt);
-    const key = d.toISOString().slice(0, 10);
+    const key = localDateKey(s.startedAt);
     byDay[key] ??= { A: { t: 0, c: 0 }, B: { t: 0, c: 0 } };
     byDay[key][s.mode].t += s.durationSec;
     byDay[key][s.mode].c += s.cycles;

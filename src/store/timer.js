@@ -57,10 +57,45 @@ const DEFAULT_STATE = {
   cycleCount: 0,
 };
 
+const SESSIONS_CAP = 5000;
+
+function sanitizeProfile(p) {
+  if (!p || !p.modes) return DEFAULT_PROFILE;
+  const safeModes = {};
+  for (const id of ['A', 'B']) {
+    const m = p.modes[id] || DEFAULT_PROFILE.modes[id];
+    safeModes[id] = {
+      name: typeof m.name === 'string' && m.name.length ? m.name.slice(0, 12) : DEFAULT_PROFILE.modes[id].name,
+      seconds: Math.max(60, Number(m.seconds) || DEFAULT_PROFILE.modes[id].seconds),
+      shape: SHAPES.includes(m.shape) ? m.shape : DEFAULT_PROFILE.modes[id].shape,
+      color: COLORS[m.color] ? m.color : DEFAULT_PROFILE.modes[id].color,
+    };
+  }
+  return { ...DEFAULT_PROFILE, ...p, modes: safeModes };
+}
+
+function sanitizeState(data) {
+  if (!data) return null;
+  const profiles = {};
+  for (const k of ['P1', 'P2', 'P3']) {
+    profiles[k] = sanitizeProfile(data.profiles?.[k]);
+  }
+  const sessions = Array.isArray(data.sessions) ? data.sessions.slice(-SESSIONS_CAP) : [];
+  return {
+    ...data,
+    profiles,
+    sessions,
+    profileId: ['P1', 'P2', 'P3'].includes(data.profileId) ? data.profileId : 'P1',
+    activeMode: ['A', 'B'].includes(data.activeMode) ? data.activeMode : 'B',
+    floaterSize: ['large', 'pill', 'slim'].includes(data.floaterSize) ? data.floaterSize : 'large',
+    cycleCount: Number.isFinite(data.cycleCount) ? data.cycleCount : 0,
+  };
+}
+
 export const useTimer = create((set, get) => ({
   ...DEFAULT_STATE,
 
-  hydrate: (data) => set({ ...DEFAULT_STATE, ...data }),
+  hydrate: (data) => set({ ...DEFAULT_STATE, ...(sanitizeState(data) || {}) }),
 
   config: () => get().profiles[get().profileId],
 
@@ -86,11 +121,13 @@ export const useTimer = create((set, get) => ({
         cycles: 1,
         profile: s.profileId,
       };
+      const nextSessions = [...s.sessions, session];
+      if (nextSessions.length > SESSIONS_CAP) nextSessions.splice(0, nextSessions.length - SESSIONS_CAP);
       return {
         elapsed: 0,
         activeMode: nextMode,
         cycleCount: s.cycleCount + 1,
-        sessions: [...s.sessions, session],
+        sessions: nextSessions,
         reminder: nextReminder,
       };
     }

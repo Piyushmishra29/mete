@@ -6,6 +6,7 @@ function ac() {
 
 function tone({ freq = 880, dur = 0.12, type = 'sine', gain = 0.15, attack = 0.005, release = 0.05 }) {
   const a = ac();
+  if (a.state === 'suspended') a.resume().catch(() => {});
   const t0 = a.currentTime;
   const osc = a.createOscillator();
   const g = a.createGain();

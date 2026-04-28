@@ -35,7 +35,8 @@ export default function Large({ openLogs, openConfig }) {
     onTap: () => t.togglePause(),
     onLongPress: () => openLogs && openLogs(),
     onSwipeDown: () => t.cycleSize(),
-    onDragX: (dx) => {
+    // Live preview during drag is local UI; only commit on release (#17).
+    onDragEnd: (dx) => {
       const sec = Math.max(0, Math.round(Math.abs(dx) * 5));
       if (sec > 0) t.setReminder(sec);
     },
