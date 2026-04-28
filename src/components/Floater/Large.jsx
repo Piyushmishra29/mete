@@ -50,6 +50,9 @@ export default function Large({ openLogs, openConfig }) {
         </div>
         <div className="header-right">
           {overrun ? <PosBadge /> : <span className="p1">{t.profileId}</span>}
+          <span className="cycle-count" title={cfg.modeCount === 'rem' ? 'remaining' : 'elapsed'}>
+            {cfg.modeCount === 'rem' ? `−${Math.max(0, 99 - t.cycleCount)}` : `×${t.cycleCount}`}
+          </span>
           {t.reminder && <RemBadge remainingSec={t.reminder.remainingSec} onCancel={t.cancelReminder} />}
           <span className="cfg" onClick={openConfig} style={{ cursor: 'pointer' }}>CFG</span>
         </div>

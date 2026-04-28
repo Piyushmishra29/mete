@@ -3,11 +3,12 @@
 body, html, #root {
   margin: 0;
   padding: 0;
-  background: #0a0a0a;
+  background: transparent;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
   color: #fff;
   -webkit-font-smoothing: antialiased;
 }
+.logs-page, .cfg-page { background: #0c0c0c; }
 
 .page {
   min-height: 100vh;
@@ -93,6 +94,12 @@ body, html, #root {
   border-radius: 6px;
   font-size: 12px;
   letter-spacing: 0.5px;
+}
+.cycle-count {
+  color: #6b6b6b;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .display {
@@ -440,6 +447,36 @@ body, html, #root {
   cursor: pointer;
 }
 .cfg-colors button.on { border-color: #fff; }
+
+/* Scrubber */
+.cfg-row--col { flex-direction: column; align-items: stretch; gap: 8px; }
+.cfg-row--col > span { color: #aaa; }
+.scrub {
+  position: relative;
+  height: 32px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+.scrub__fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, #1d4a90, #2c7ef0);
+  pointer-events: none;
+}
+.scrub__val {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  pointer-events: none;
+}
 
 /* Pill badge wrap */
 .pill-badge { position: relative; cursor: pointer; }

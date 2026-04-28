@@ -17,8 +17,24 @@
     "build": "react-scripts build",
     "electron": "electron .",
     "widget": "concurrently -k \"BROWSER=none PORT=3456 DISABLE_ESLINT_PLUGIN=true npm start\" \"wait-on http://localhost:3456 && ELECTRON_START_URL=http://localhost:3456 electron .\"",
+    "dist": "react-scripts build && electron-builder --mac --config.directories.output=dist",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
+  },
+  "build": {
+    "appId": "com.piyushmishra.interval",
+    "productName": "Interval",
+    "files": ["build/**/*", "electron/**/*", "package.json"],
+    "directories": { "buildResources": "electron" },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }, { "target": "zip", "arch": ["arm64", "x64"] }],
+      "icon": "electron/iconTemplate.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "extraMetadata": { "main": "electron/main.js" }
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -38,6 +54,7 @@
   "devDependencies": {
     "concurrently": "^9.2.1",
     "electron": "^41.3.0",
+    "electron-builder": "^26.8.1",
     "wait-on": "^9.0.5"
   }
 }

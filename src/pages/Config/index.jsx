@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTimer, SHAPES, COLORS } from '../../store/timer';
 import ModeGlyph from '../../components/ModeGlyph';
+import Scrubber from '../../components/Scrubber';
 
 function Toggle({ value, onChange, label }) {
   return (
@@ -42,14 +43,19 @@ function ModeBlock({ id }) {
           onChange={(e) => update(id, { name: e.target.value })}
         />
       </div>
-      <div className="cfg-row">
-        <span>duration (min)</span>
-        <input
-          type="number"
-          min={1}
-          max={600}
-          value={Math.round(m.seconds / 60)}
-          onChange={(e) => update(id, { seconds: Math.max(1, +e.target.value) * 60 })}
+      <div className="cfg-row cfg-row--col">
+        <span>duration</span>
+        <Scrubber
+          value={m.seconds}
+          min={60}
+          max={7200}
+          step={60}
+          onChange={(v) => update(id, { seconds: v })}
+          format={(s) => {
+            const h = Math.floor(s / 3600);
+            const mn = Math.floor((s % 3600) / 60);
+            return h > 0 ? `${h}h ${mn}m` : `${mn}m`;
+          }}
         />
       </div>
       <div className="cfg-row">

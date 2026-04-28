@@ -1,0 +1,102 @@
+import { useEffect, useRef } from 'react';
+import { useTimer } from '../store/timer';
+import { playAlert, playEnd, playChime } from './sound';
+
+// Reacts to store transitions: cycle completion, pre-end warning, hourly chime, idle pause.
+export function useSideEffects() {
+  const last = useRef({ cycleCount: 0, hourMark: -1, prewarned: false });
+
+  useEffect(() => {
+    return useTimer.subscribe((s, prev) => {
+      const cfg = s.profiles[s.profileId];
+
+      // Mode-change: cycleCount increased
+      if (s.cycleCount > last.current.cycleCount) {
+        last.current.cycleCount = s.cycleCount;
+        last.current.prewarned = false;
+        if (cfg.alertSound) playEnd();
+        if (cfg.notifications && cfg.modeChangeAlert) {
+          window.api?.notify?.('Interval', `→ ${s.activeMode}-mode`);
+        }
+      }
+
+      // Pre-end warning
+      const target = cfg.modes[s.activeMode].seconds;
+      const remaining = target - s.elapsed;
+      if (
+        cfg.preEndLeadSec > 0 &&
+        remaining === cfg.preEndLeadSec &&
+        !last.current.prewarned
+      ) {
+        last.current.prewarned = true;
+        if (cfg.alertSound) playAlert();
+        if (cfg.preEndType === 'sys' && cfg.notifications) {
+          window.api?.notify?.('Interval', `${cfg.preEndLeadSec}s remaining`);
+        }
+      }
+
+      // Hourly chime — every elapsed minute % 60 === 0
+      if (cfg.hourlyChime && s.running) {
+        const totalSec = s.elapsed;
+        const hourMark = Math.floor(totalSec / 3600);
+        if (hourMark > 0 && hourMark !== last.current.hourMark) {
+          last.current.hourMark = hourMark;
+          playChime();
+        }
+      }
+    });
+  }, []);
+}
+
+// Hotkeys: register with main when cfg.hotkeysEnabled changes; respond to commands.
+export function useHotkeys() {
+  useEffect(() => {
+    if (!window.api?.hotkeys) return undefined;
+    const sync = (cfg) => window.api.hotkeys.setEnabled(!!cfg.hotkeysEnabled);
+    sync(useTimer.getState().profiles[useTimer.getState().profileId]);
+    const unsubStore = useTimer.subscribe((s) => sync(s.profiles[s.profileId]));
+    const unsubCmd = window.api.hotkeys.onCommand((cmd) => {
+      const t = useTimer.getState();
+      if (cmd === 'playPause') t.togglePause();
+      else if (cmd === 'next') t.skip();
+      else if (cmd === 'toggleForm') t.cycleSize();
+    });
+    return () => { unsubStore(); unsubCmd(); };
+  }, []);
+}
+
+// Login launch sync.
+export function useLoginLaunch() {
+  useEffect(() => {
+    if (!window.api?.login) return undefined;
+    let last = null;
+    return useTimer.subscribe((s) => {
+      const enabled = !!s.profiles[s.profileId].loginLaunch;
+      if (enabled !== last) {
+        last = enabled;
+        window.api.login.set(enabled);
+      }
+    });
+  }, []);
+}
+
+// Idle-pause bridge: subscribe to native idle events.
+export function useIdlePause() {
+  const wasRunningWhenIdle = useRef(false);
+  useEffect(() => {
+    if (!window.api?.idle) return undefined;
+    return window.api.idle.onChange((idle) => {
+      const s = useTimer.getState();
+      const cfg = s.profiles[s.profileId];
+      if (!cfg.idleAutoPause) return;
+      if (cfg.idleAppliesTo !== 'both' && cfg.idleAppliesTo !== s.activeMode) return;
+      if (idle && s.running) {
+        wasRunningWhenIdle.current = true;
+        s.togglePause();
+      } else if (!idle && !s.running && wasRunningWhenIdle.current) {
+        wasRunningWhenIdle.current = false;
+        s.togglePause();
+      }
+    });
+  }, []);
+}

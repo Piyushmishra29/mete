@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import './App.css';
 import { useTimer } from './store/timer';
 import { loadPersisted, startPersistSync } from './store/persist';
+import { useSideEffects, useIdlePause, useHotkeys, useLoginLaunch } from './lib/effects';
 import Large from './components/Floater/Large';
 import Pill from './components/Floater/Pill';
 import Slim from './components/Floater/Slim';
@@ -21,6 +22,10 @@ function useTickLoop() {
 
 function Floater() {
   useTickLoop();
+  useSideEffects();
+  useIdlePause();
+  useHotkeys();
+  useLoginLaunch();
   const size = useTimer((s) => s.floaterSize);
   const openLogs = () => window.api?.window?.open
     ? window.api.window.open('logs')

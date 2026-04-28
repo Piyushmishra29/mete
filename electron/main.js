@@ -125,6 +125,35 @@ ipcMain.on('notify', (_e, { title, body }) => {
   if (Notification.isSupported()) new Notification({ title, body }).show();
 });
 
+const DEFAULT_ACCEL = {
+  playPause: 'CommandOrControl+Alt+P',
+  next: 'CommandOrControl+Alt+N',
+  toggleFloater: 'CommandOrControl+Alt+H',
+  toggleForm: 'CommandOrControl+Alt+F',
+};
+function sendCmd(cmd) {
+  if (floater && !floater.isDestroyed()) floater.webContents.send('hotkeys:command', cmd);
+}
+function registerHotkeys(accel = DEFAULT_ACCEL) {
+  globalShortcut.unregisterAll();
+  try {
+    globalShortcut.register(accel.playPause, () => sendCmd('playPause'));
+    globalShortcut.register(accel.next, () => sendCmd('next'));
+    globalShortcut.register(accel.toggleFloater, () => toggleFloater());
+    globalShortcut.register(accel.toggleForm, () => sendCmd('toggleForm'));
+  } catch (e) {
+    console.warn('[interval] hotkey register failed', e);
+  }
+}
+ipcMain.on('hotkeys:set', (_e, { enabled, accel }) => {
+  if (enabled) registerHotkeys({ ...DEFAULT_ACCEL, ...(accel || {}) });
+  else globalShortcut.unregisterAll();
+});
+
+ipcMain.on('login:set', (_e, enabled) => {
+  app.setLoginItemSettings({ openAtLogin: !!enabled, openAsHidden: true });
+});
+
 let idleSub = null;
 function startIdleWatch() {
   let wasIdle = false;

@@ -17,4 +17,15 @@ contextBridge.exposeInMainWorld('api', {
       return () => ipcRenderer.removeListener('idle:change', fn);
     },
   },
+  hotkeys: {
+    setEnabled: (enabled, accel) => ipcRenderer.send('hotkeys:set', { enabled, accel }),
+    onCommand: (cb) => {
+      const fn = (_e, cmd) => cb(cmd);
+      ipcRenderer.on('hotkeys:command', fn);
+      return () => ipcRenderer.removeListener('hotkeys:command', fn);
+    },
+  },
+  login: {
+    set: (enabled) => ipcRenderer.send('login:set', enabled),
+  },
 });
