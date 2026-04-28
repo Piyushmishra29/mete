@@ -16,7 +16,23 @@ const FONT = {
 const DOT = 4;
 const GAP = 2;
 
+// Stub when loaded outside the extension context (e.g. Puppeteer screenshotting)
+const STUB = {
+  modes: {
+    A: { name: 'a-mode', seconds: 15 * 60 },
+    B: { name: 'b-mode', seconds: 90 * 60 },
+  },
+  activeMode: 'B',
+  startedAt: Date.now() - 47 * 60 * 1000,
+  pausedElapsedMs: 0,
+  running: true,
+  autoCycle: true,
+  cycleCount: 0,
+  notifications: true,
+};
+const HAS_CHROME = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage;
 function send(type, extra) {
+  if (!HAS_CHROME) return Promise.resolve(STUB);
   return new Promise((res) => chrome.runtime.sendMessage({ type, ...(extra || {}) }, res));
 }
 

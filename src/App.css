@@ -481,3 +481,54 @@ body, html, #root {
 /* Pill badge wrap */
 .pill-badge { position: relative; cursor: pointer; }
 
+/* Demo grid */
+.grid-page {
+  background: #0c0c0c;
+  min-height: 100vh;
+  padding: 24px 28px;
+  color: #ddd;
+}
+.grid-page section { margin-bottom: 28px; }
+.grid-page h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #666;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.grid-page .grid {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.grid-page .cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: #161616;
+  border: 1px solid #1c1c1c;
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 70px;
+}
+.grid-page .cell-label {
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  color: #777;
+}
+.grid-page .matrix {
+  background: #161616;
+  border: 1px solid #1c1c1c;
+  border-radius: 10px;
+  padding: 14px;
+  display: inline-block;
+}
+.grid-page .matrix-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.grid-page .matrix-row:last-child { margin-bottom: 0; }
+
