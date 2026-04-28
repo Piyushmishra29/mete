@@ -1,8 +1,6 @@
-# dot-clock
+# mete
 
 A two-mode focus timer with a dot-matrix display. Mac menu-bar app + Chrome extension.
-
-> Working title — final name TBD.
 
 ![floater-large](docs/images/floater-large.png)
 
@@ -10,7 +8,7 @@ A two-mode focus timer with a dot-matrix display. Mac menu-bar app + Chrome exte
 
 ## What it is
 
-`dot-clock` is a focus timer built around two alternating modes (call them work/rest, deep/shallow, run/walk — whatever fits). Each mode has its own duration, its own visual identity (a shape and a color), and the timer auto-cycles between them. The display is a dot-matrix readout you can click to pause; everything else is one tap or one drag away.
+`mete` is a focus timer built around two alternating modes (call them work/rest, deep/shallow, run/walk — whatever fits). Each mode has its own duration, its own visual identity (a shape and a color), and the timer auto-cycles between them. The display is a dot-matrix readout you can click to pause; everything else is one tap or one drag away.
 
 Two surfaces ship in this repo:
 
@@ -168,7 +166,7 @@ npm run dist      # Build unsigned .dmg + .zip in dist/ (arm64 + x64)
 npm run shots     # Regenerate the screenshots in docs/images/
 ```
 
-State persists to disk via `electron-store` between launches. To reset, delete `~/Library/Application Support/dot-clock/interval.json`.
+State persists to disk via `electron-store` between launches. To reset, delete `~/Library/Application Support/mete/mete.json`.
 
 ---
 

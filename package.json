@@ -1,5 +1,5 @@
 {
-  "name": "dot-clock",
+  "name": "mete",
   "version": "0.1.0",
   "private": true,
   "main": "electron/main.js",
@@ -23,8 +23,8 @@
     "eject": "react-scripts eject"
   },
   "build": {
-    "appId": "com.piyushmishra.interval",
-    "productName": "Interval",
+    "appId": "com.piyushmishra.mete",
+    "productName": "Mete",
     "files": [
       "build/**/*",
       "electron/**/*",

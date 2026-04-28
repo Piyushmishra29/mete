@@ -1,6 +1,6 @@
-# Interval — Chrome extension
+# mete — Chrome extension
 
-A toolbar-popup version of Interval. Service-worker-backed timer keeps state in `chrome.storage.local`; `chrome.alarms` fires the cycle-end transition even when the popup is closed.
+A toolbar-popup version of mete. Service-worker-backed timer keeps state in `chrome.storage.local`; `chrome.alarms` fires the cycle-end transition even when the popup is closed.
 
 ## Install (unpacked)
 1. Open `chrome://extensions`.

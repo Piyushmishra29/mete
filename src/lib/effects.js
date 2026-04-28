@@ -16,7 +16,7 @@ export function useSideEffects() {
         last.current.prewarned = false;
         if (cfg.alertSound) playEnd();
         if (cfg.notifications && cfg.modeChangeAlert) {
-          window.api?.notify?.('Interval', `→ ${s.activeMode}-mode`);
+          window.api?.notify?.('Mete', `→ ${s.activeMode}-mode`);
         }
       }
 
@@ -31,7 +31,7 @@ export function useSideEffects() {
         last.current.prewarned = true;
         if (cfg.alertSound) playAlert();
         if (cfg.preEndType === 'sys' && cfg.notifications) {
-          window.api?.notify?.('Interval', `${cfg.preEndLeadSec}s remaining`);
+          window.api?.notify?.('Mete', `${cfg.preEndLeadSec}s remaining`);
         }
       }
 

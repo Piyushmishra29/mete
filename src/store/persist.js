@@ -1,6 +1,6 @@
 import { useTimer } from './timer';
 
-const KEY = 'interval.state.v1';
+const KEY = 'mete.state.v1';
 const PERSIST_FIELDS = ['profileId', 'profiles', 'activeMode', 'floaterSize', 'sessions', 'cycleCount'];
 
 export async function loadPersisted() {

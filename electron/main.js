@@ -2,7 +2,7 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, powe
 const path = require('path');
 const Store = require('electron-store');
 
-const store = new Store({ name: 'interval' });
+const store = new Store({ name: 'mete' });
 
 const SIZES = {
   large: { width: 360, height: 360 },
@@ -86,13 +86,13 @@ function createTray() {
   const iconPath = path.join(__dirname, 'iconTemplate.png');
   let icon = nativeImage.createFromPath(iconPath);
   if (icon.isEmpty()) {
-    console.warn('[interval] tray iconTemplate.png missing or unreadable at', iconPath);
+    console.warn('[mete] tray iconTemplate.png missing or unreadable at', iconPath);
     icon = nativeImage.createEmpty();
   } else {
     icon.setTemplateImage(true);
   }
   tray = new Tray(icon);
-  tray.setToolTip('Interval');
+  tray.setToolTip('Mete');
   tray.on('click', toggleFloater);
   tray.on('right-click', () => {
     tray.popUpContextMenu(Menu.buildFromTemplate([
@@ -142,7 +142,7 @@ function registerHotkeys(accel = DEFAULT_ACCEL) {
     globalShortcut.register(accel.toggleFloater, () => toggleFloater());
     globalShortcut.register(accel.toggleForm, () => sendCmd('toggleForm'));
   } catch (e) {
-    console.warn('[interval] hotkey register failed', e);
+    console.warn('[mete] hotkey register failed', e);
   }
 }
 ipcMain.on('hotkeys:set', (_e, { enabled, accel }) => {

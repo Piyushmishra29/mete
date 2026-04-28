@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Interval — focus timer",
+  "name": "Mete — focus timer",
   "version": "0.1.0",
   "description": "A/B focus timer with dot-matrix display, in your toolbar.",
   "permissions": ["alarms", "storage", "notifications"],
   "background": { "service_worker": "background.js" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Interval",
+    "default_title": "Mete",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

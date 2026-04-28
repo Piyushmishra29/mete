@@ -94,7 +94,7 @@ async function onCycleEnd() {
     chrome.notifications.create({
       type: 'basic',
       iconUrl: 'icons/icon128.png',
-      title: 'Interval',
+      title: 'Mete',
       message: `${s.modes[s.activeMode].name} done → ${s.modes[nextMode].name}`,
       priority: 1,
     });
